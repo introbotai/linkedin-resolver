@@ -165,9 +165,10 @@ export const processData = async () => {
 
 ### Rule 13: Type Checking (MANDATORY)
 Before completing ANY task:
-1. ALWAYS run `bun run type-check`
-2. Fix any type errors before submitting
-3. Confirm zero type errors
+1. ALWAYS run `bun check` (NEVER use `bun run type-check`)
+2. If a `type-check` script exists in `package.json`, remove it
+3. Fix any type errors before submitting
+4. Confirm zero type errors
 
 ### Rule 14: Linting (MANDATORY)
 To fix code style issues:
@@ -199,7 +200,8 @@ Before completing each task, verify:
 - [ ] Using loose equality (==) not strict (===)
 - [ ] Using for (const ... of/in) instead of .forEach()
 - [ ] No try/catch unless requested
-- [ ] `bun run type-check` passes with zero errors (no `@ts-ignore`)
+- [ ] `type-check` script is removed from `package.json` (if present)
+- [ ] `bun check` passes with zero errors (no `@ts-ignore`)
 - [ ] `bun run lint` has been executed
 
 ## Summary
