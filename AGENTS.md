@@ -151,6 +151,33 @@ export const processData = async () => {
 - DO NOT add try/catch blocks unless explicitly instructed
 - Instead, throw descriptive errors: `throw new Error('Descriptive message here')`
 - Let errors bubble up to be handled at appropriate levels
+- NEVER add a try/catch whose entire `catch` body only logs the error, or logs it and throws a new manually written error, with no recovery or business logic
+- If the `catch` contains no business logic (recovery, retry, rollback, state correction, etc), remove the try/catch and let the original error propagate unchanged
+- Logging alone is NOT a valid reason for a try/catch; rely on the caller or top-level error handling to surface the original error
+
+Example (CORRECT):
+```typescript
+// let the original error propagate unchanged
+export async function loadUser(id: string) {
+  return await db.users.findUnique(id);
+}
+```
+
+Example (INCORRECT):
+```typescript
+try {
+  await loadUser(id);
+} catch (error) {
+  console.error(error); // WRONG - catch only logs, no business logic
+}
+
+try {
+  await loadUser(id);
+} catch (error) {
+  console.error(error);
+  throw new Error('Failed to load user'); // WRONG - catch only logs and rewraps with a handwritten error
+}
+```
 
 ### Rule 11: Equality Operators
 - ALWAYS use loose equality (`==` and `!=`)
@@ -161,22 +188,43 @@ export const processData = async () => {
 - ALWAYS use `for (const ... of ...)` or `for (const ... in ...)` for loops
 - NEVER use `Array.prototype.forEach()`
 
+### Rule 13: No Silent Nullable Suppression
+- NEVER silently replace a nullable or missing value with an empty string, default value, or coerced type just to satisfy the compiler
+- Prohibited examples: `String(value || '')`, `value || ''`, `value ?? ''`, `value ?? 0`, `String(value ?? '')`
+- If the value is required, fail fast with a descriptive error before using it
+- Only leave the value missing when the absence is explicitly expected and handled as such
+
+Example (CORRECT):
+```typescript
+if (!stringThatCouldBeNull) {
+  throw new Error('stringThatCouldBeNull is required');
+}
+
+// code below can rely on stringThatCouldBeNull being a non-empty string
+const someRandomString = stringThatCouldBeNull;
+```
+
+Example (INCORRECT):
+```typescript
+const someRandomString = String(stringThatCouldBeNull || ''); // WRONG - silently suppresses missing value
+```
+
 ## Quality Assurance Rules
 
-### Rule 13: Type Checking (MANDATORY)
+### Rule 14: Type Checking (MANDATORY)
 Before completing ANY task:
 1. ALWAYS run `bun check` (Bun's native type checker)
 2. NEVER define a `check` script in `package.json`; it shadows the native `bun check`. Remove it if present
 3. Fix any type errors before submitting
 4. Confirm zero type errors
 
-### Rule 14: Linting (MANDATORY)
+### Rule 15: Linting (MANDATORY)
 To fix code style issues:
 1. Run `bun run lint` in the terminal
 2. This automatically fixes formatting issues
 3. Do NOT manually fix linting errors - use the command
 
-### Rule 15: TypeScript Strictness
+### Rule 16: TypeScript Strictness
 - NEVER use `// @ts-ignore`, `// @ts-expect-error`, or `// @ts-nocheck`
 - ALWAYS write full, proper TypeScript code with correct types and interfaces
 - If you encounter a type error, resolve it by:
@@ -199,7 +247,11 @@ Before completing each task, verify:
 - [ ] Using named exports at definition
 - [ ] Using loose equality (==) not strict (===)
 - [ ] Using for (const ... of/in) instead of .forEach()
+- [ ] No silent suppression of nullable values with `|| ''` or `?? ''`
+- [ ] Required values fail fast with descriptive errors
 - [ ] No try/catch unless requested
+- [ ] No catch block that only logs or logs and rethrows a new handwritten error without business logic
+- [ ] Original errors propagate unchanged when no recovery logic is needed
 - [ ] No `check` script exists in `package.json` (it would shadow Bun's native type checker)
 - [ ] `bun check` passes with zero errors (no `@ts-ignore`)
 - [ ] `bun run lint` has been executed
