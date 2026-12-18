@@ -234,6 +234,61 @@ To fix code style issues:
   4. Using `unknown` instead of `any` when the type is unknown
 - Do NOT use `any` unless there is no other way to represent the type
 
+### Rule 17: Tailwind CSS Classes Must Stay in `className`
+- ALWAYS keep Tailwind CSS classes inline inside the `className` attribute
+- NEVER store Tailwind CSS classes in variables, objects, or any other place outside of `className`
+- Storing Tailwind CSS classes outside of `className` is not allowed, as the Tailwind CSS compiler will not detect them and they will be missed from the generated stylesheet
+- This applies to React dashboards and all other frontend code
+
+Example (CORRECT):
+```typescript-react
+export const SelectBox = (props: SelectBoxProps) => {
+    const { icon, size, label, options, placeholder, ...rest } = props
+
+    const id = useId()
+
+    return <div className='flex flex-col space-y-2'>
+        {/* label */}
+        {label && <label htmlFor={id}>{label}</label>}
+
+        <div className='relative flex w-full text-slate-700'>
+            {/* drop down arrow */}
+            <div className='pointer-events-none absolute right-4 flex h-full items-center'>
+                <CaretDownIcon
+                    weight='bold'
+                    className={clsx(
+                        size == 'xs' && 'size-3',
+                        size == 'sm' && 'size-4',
+                        size != 'xs' && size != 'sm' && 'size-5',
+                    )} />
+            </div>
+```
+
+Example (INCORRECT):
+```typescript-react
+export const SelectBox = (props: SelectBoxProps) => {
+    const { icon, size, label, options, placeholder, ...rest } = props
+
+    const id = useId()
+
+    let caretSizeClass = 'size-5'
+    if (size == 'xs') {
+        caretSizeClass = 'size-3'
+    } else if (size == 'sm') {
+        caretSizeClass = 'size-4'
+    }
+
+    return <div className='flex flex-col space-y-2'>
+        {/* label */}
+        {label && <label htmlFor={id}>{label}</label>}
+
+        <div className='relative flex w-full text-slate-700'>
+            {/* drop down arrow */}
+            <div className='pointer-events-none absolute right-4 flex h-full items-center'>
+                <CaretDownIcon weight='bold' className={clsx(caretSizeClass)} />
+            </div>
+```
+
 ## Compliance Checklist
 
 Before completing each task, verify:
@@ -255,6 +310,7 @@ Before completing each task, verify:
 - [ ] No `check` script exists in `package.json` (it would shadow Bun's native type checker)
 - [ ] `bun check` passes with zero errors (no `@ts-ignore`)
 - [ ] `bun run lint` has been executed
+- [ ] Tailwind CSS classes are kept inline inside `className` (never stored in variables)
 
 ## Summary
 
