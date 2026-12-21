@@ -289,6 +289,73 @@ export const SelectBox = (props: SelectBoxProps) => {
             </div>
 ```
 
+### Rule 18: One Component Per File in React
+- In React projects, each file MUST contain only ONE component
+- If a component is imported elsewhere, it MUST be exported from its own dedicated file
+- NEVER define multiple components in the same file
+- Split each component into its own smaller, focused file instead of grouping them together
+
+Example (CORRECT):
+
+user-badge.tsx
+```typescript-react
+export function UserBadge({ name }: { name: string }) {
+    return <span className='rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600'>{name}</span>
+}
+```
+
+user-card.tsx
+```typescript-react
+import { UserBadge } from './user-badge'
+
+export function UserCard({ name }: { name: string }) {
+    return <div className='rounded-lg border border-slate-200 bg-white p-4'>
+        <UserBadge name={name} />
+    </div>
+}
+```
+
+Example (INCORRECT):
+```typescript-react
+// both components defined in the same file
+function UserBadge({ name }: { name: string }) {
+    return <span className='rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600'>{name}</span>
+}
+
+export function UserCard({ name }: { name: string }) {
+    return <div className='rounded-lg border border-slate-200 bg-white p-4'>
+        <UserBadge name={name} />
+    </div>
+}
+```
+
+### Rule 19: Use `@phosphor-icons/react` for Icons
+- ALWAYS use `@phosphor-icons/react` for icons in React projects
+- NEVER use `lucide-react`
+- If `lucide-react` is already installed or imported, replace its icons with the equivalent `@phosphor-icons/react` icons
+
+Example (CORRECT):
+```typescript-react
+import { CaretDownIcon, ArrowUpRightIcon } from '@phosphor-icons/react'
+
+export function MenuButton() {
+    return <button type='button'>
+        <CaretDownIcon weight='bold' className='size-4' />
+    </button>
+}
+```
+
+Example (INCORRECT):
+```typescript-react
+import { ChevronDown, ArrowUpRight } from 'lucide-react'
+
+export function MenuButton() {
+    return <button type='button'>
+        <ChevronDown className='size-4' />
+    </button>
+}
+```
+
 ## Compliance Checklist
 
 Before completing each task, verify:
@@ -311,6 +378,8 @@ Before completing each task, verify:
 - [ ] `bun check` passes with zero errors (no `@ts-ignore`)
 - [ ] `bun run lint` has been executed
 - [ ] Tailwind CSS classes are kept inline inside `className` (never stored in variables)
+- [ ] Each React file contains only one component (no multiple components in one file)
+- [ ] Icons use `@phosphor-icons/react` (not `lucide-react`)
 
 ## Summary
 
